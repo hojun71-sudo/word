@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
+  />
+  <title>Biology Study Helper for Nursing</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #f4f7fb;
+      color: #1f2937;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 28px;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      color: #4b5563;
+      margin-bottom: 20px;
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    button {
+      padding: 14px 18px;
+      font-size: 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      min-height: 48px;
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .word-button {
+      background: #e5e7eb;
+      color: #111827;
+      margin: 6px 6px 0 0;
+      font-size: 15px;
+      padding: 10px 14px;
+    }
+
+    .word-button:hover {
+      background: #d1d5db;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 900px) {
+      .grid {
+        grid-template-columns: 1.4fr 0.9fr;
+        gap: 24px;
+      }
+    }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .label {
+      font-weight: bold;
+      color: #111827;
+      margin-bottom: 8px;
+      font-size: 17px;
+    }
+
+    .value {
+      line-height: 1.75;
+      white-space: pre-wrap;
+      font-size: 16px;
+      word-break: break-word;
+    }
+
+    .small {
+      color: #6b7280;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .loading {
+      color: #2563eb;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .error {
+      color: #b91c1c;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .success {
+      color: #166534;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .hint {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    img {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: white;
+      display: block;
+    }
+
+    #pronounceBtn {
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .parts-list {
+      margin: 0;
+      padding-left: 20px;
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .diagram-box {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .diagram-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #1f2937;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Biology Study Helper for Nursing</h1>
+    <p class="subtitle">
+      Search for a biology word to study its definition, pronunciation,
+      Korean translation, image, NCLEX-style explanation,
+      pathophysiology connection, and important parts.
+    </p>
+
+    <div class="search-row">
+      <input type="text" id="termInput" placeholder="Enter a biology or nursing-related word" />
+      <button id="searchBtn" type="button">Search</button>
+    </div>
+
+    <div id="status"></div>
+    <div id="suggestionBox"></div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="label">Word</div>
+          <div class="value" id="wordOutput">-</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Definition</div>
+          <div class="value" id="definitionOutput">-</div>
+          <div class="small" id="definitionSource"></div>
+        </div>
+
+        <div class="card">
+          <div class="label">NCLEX-Style Explanation</div>
+          <div class="value" id="nclexOutput">-</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Pathophysiology Connection</div>
+          <div class="value" id="pathoOutput">-</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Pronunciation</div>
+          <div class="value" id="pronunciationOutput">-</div>
+          <button id="pronounceBtn" type="button">🔊 Play Pronunciation</button>
+          <div class="small" style="margin-top: 8px;">
+            Uses your browser's built-in speech function.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="label">Korean Translation</div>
+          <div class="value" id="translationOutput">-</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="label">Image / Diagram</div>
+          <div id="imageContainer">
+            <div class="small">No image yet.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="label">Important Parts / Labels</div>
+          <div id="partsOutput" class="value">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const termInput = document.getElementById("termInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const pronounceBtn = document.getElementById("pronounceBtn");
+
+    const statusDiv = document.getElementById("status");
+    const suggestionBox = document.getElementById("suggestionBox");
+
+    const wordOutput = document.getElementById("wordOutput");
+    const definitionOutput = document.getElementById("definitionOutput");
+    const definitionSource = document.getElementById("definitionSource");
+    const pronunciationOutput = document.getElementById("pronunciationOutput");
+    const translationOutput = document.getElementById("translationOutput");
+    const imageContainer = document.getElementById("imageContainer");
+    const nclexOutput = document.getElementById("nclexOutput");
+    const pathoOutput = document.getElementById("pathoOutput");
+    const partsOutput = document.getElementById("partsOutput");
+
+    let currentWord = "";
+
+    function setStatus(message, type) {
+      statusDiv.className = type || "";
+      statusDiv.textContent = message;
+    }
+
+    function clearOutputs() {
+      wordOutput.textContent = "-";
+      definitionOutput.textContent = "-";
+      definitionSource.textContent = "";
+      pronunciationOutput.textContent = "-";
+      translationOutput.textContent = "-";
+      imageContainer.innerHTML = '<div class="small">No image yet.</div>';
+      suggestionBox.innerHTML = "";
+      nclexOutput.textContent = "-";
+      pathoOutput.textContent = "-";
+      partsOutput.textContent = "-";
+      currentWord = "";
+    }
+
+    function buildBiologyDefinition(text) {
+      if (!text) return "No definition found.";
+
+      let clean = text
+        .replace(/\([^)]*\)/g, "")
+        .replace(/\[[^\]]*\]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const sentenceMatches = clean.match(/[^.!?]+[.!?]?/g) || [clean];
+      let result = sentenceMatches.slice(0, 2).join(" ").trim();
+
+      if (result.length > 420) {
+        result = result.substring(0, 417).trim() + "...";
+      }
+
+      return result;
+    }
+
+    function buildNCLEXExplanation(term, definitionText) {
+      const t = term.toLowerCase();
+
+      const templates = {
+        "mitochondria": "NCLEX focus: Mitochondria produce ATP, the main energy source for cell activity. Cells with high energy demand, such as cardiac muscle and skeletal muscle cells, contain many mitochondria. If ATP production falls, normal cell function declines and tissue injury may follow.",
+        "cell membrane": "NCLEX focus: The cell membrane controls movement of water, electrolytes, and other substances into and out of the cell. This concept is essential for understanding edema, dehydration, electrolyte imbalance, and cell injury.",
+        "nucleus": "NCLEX focus: The nucleus contains genetic material and directs many cell functions. Damage to the nucleus may interfere with cell growth, repair, and reproduction.",
+        "ribosome": "NCLEX focus: Ribosomes synthesize proteins. Protein production is necessary for tissue repair, enzyme formation, and maintenance of body function.",
+        "enzyme": "NCLEX focus: Enzymes speed up chemical reactions in the body. If enzyme function decreases, metabolism and normal physiologic processes may become impaired.",
+        "osmosis": "NCLEX focus: Osmosis is the movement of water across a semipermeable membrane. This is important in IV fluid therapy, dehydration, edema, and sodium imbalance.",
+        "diffusion": "NCLEX focus: Diffusion is the movement of particles from an area of higher concentration to lower concentration. This explains gas exchange in the lungs and movement of substances at the tissue level.",
+        "atp": "NCLEX focus: ATP is the immediate energy source used by cells. Low ATP availability contributes to poor cellular function, especially during hypoxia, ischemia, and shock.",
+        "dna": "NCLEX focus: DNA stores genetic information needed for cell activity and reproduction. Disruption of DNA may affect growth, repair, and inherited conditions.",
+        "rna": "NCLEX focus: RNA helps convert genetic information into protein production. Protein synthesis is essential for body regulation, healing, and metabolism.",
+        "lysosome": "NCLEX focus: Lysosomes digest waste and damaged materials inside the cell. Failure of this process can lead to accumulation of abnormal substances and impaired cellular function.",
+        "golgi apparatus": "NCLEX focus: The Golgi apparatus modifies and packages proteins for transport. This supports secretion, cell signaling, and normal cellular activity.",
+        "endoplasmic reticulum": "NCLEX focus: The endoplasmic reticulum is involved in production and transport of proteins and lipids. It supports cell maintenance and metabolic activity.",
+        "nephron": "NCLEX focus: The nephron is the functional unit of the kidney. It plays a central role in filtration, fluid balance, electrolyte regulation, and waste removal.",
+        "alveoli": "NCLEX focus: Alveoli are the site of gas exchange. Impaired alveolar function reduces oxygenation and may lead to hypoxemia and respiratory distress.",
+        "hemoglobin": "NCLEX focus: Hemoglobin carries oxygen in red blood cells. Low hemoglobin reduces oxygen delivery to tissues and may cause fatigue, dyspnea, tachycardia, and hypoxia.",
+        "neuron": "NCLEX focus: Neurons transmit electrical signals. Damage to neurons can impair sensation, movement, cognition, and autonomic regulation.",
+        "cell": "NCLEX focus: The cell is the basic unit of life. Understanding normal cell structure and function helps explain tissue injury, infection, inflammation, and homeostatic imbalance.",
+        "heart": "NCLEX focus: The heart pumps blood to deliver oxygen and nutrients to tissues. Any impairment in cardiac output can affect organ perfusion and patient stability.",
+        "lung": "NCLEX focus: The lungs provide oxygen and remove carbon dioxide. Impaired lung function directly affects gas exchange, acid-base balance, and tissue oxygenation."
+      };
+
+      if (templates[t]) return templates[t];
+
+      return "NCLEX focus: " + definitionText + " In nursing care, this concept matters because altered structure or function can affect oxygenation, perfusion, metabolism, fluid balance, and overall patient stability.";
+    }
+
+    function buildPathophysiology(term) {
+      const t = term.toLowerCase();
+
+      const templates = {
+        "mitochondria": "Pathophysiology connection: Mitochondrial dysfunction reduces ATP production. This can contribute to cellular injury, fatigue, poor tissue function, and organ dysfunction in conditions such as hypoxia, sepsis, or shock.",
+        "cell membrane": "Pathophysiology connection: Damage to the cell membrane disrupts sodium-potassium exchange and fluid movement. This may cause cellular swelling, inflammation, leakage of contents, and eventual cell death.",
+        "osmosis": "Pathophysiology connection: Abnormal osmotic movement contributes to dehydration, cerebral edema, pulmonary edema, and fluid shifts associated with hypernatremia or hyponatremia.",
+        "diffusion": "Pathophysiology connection: Impaired diffusion occurs in disorders such as pneumonia, pulmonary edema, and acute respiratory distress syndrome, where oxygen movement becomes less effective.",
+        "enzyme": "Pathophysiology connection: Reduced or abnormal enzyme activity can lead to metabolic disorders, impaired digestion, abnormal laboratory values, and organ dysfunction.",
+        "atp": "Pathophysiology connection: ATP depletion occurs during ischemia and hypoxia. Without adequate energy, membrane pumps fail and cell injury progresses rapidly.",
+        "alveoli": "Pathophysiology connection: Fluid accumulation, inflammation, or alveolar collapse decreases gas exchange. This may result in hypoxemia, tachypnea, increased work of breathing, and respiratory failure.",
+        "hemoglobin": "Pathophysiology connection: Decreased hemoglobin lowers oxygen-carrying capacity. This can cause tissue hypoxia, weakness, tachycardia, pallor, and shortness of breath.",
+        "nephron": "Pathophysiology connection: Nephron damage impairs filtration and regulation of fluid and electrolytes. This can lead to hypertension, fluid overload, hyperkalemia, acidosis, and uremia.",
+        "neuron": "Pathophysiology connection: Injury to neurons impairs signal transmission. This may occur in stroke, neuropathy, spinal cord injury, and neurodegenerative disorders.",
+        "cell": "Pathophysiology connection: Cell injury may be reversible at first, but prolonged stress such as hypoxia, toxins, or infection can lead to irreversible damage and cell death.",
+        "heart": "Pathophysiology connection: Cardiac dysfunction reduces perfusion to organs and tissues. This may cause hypotension, fatigue, reduced urine output, pulmonary congestion, and shock.",
+        "lung": "Pathophysiology connection: Lung impairment interferes with oxygenation and carbon dioxide removal. This may produce dyspnea, hypoxemia, abnormal breath sounds, and acid-base imbalance."
+      };
+
+      if (templates[t]) return templates[t];
+
+      return "Pathophysiology connection: If this structure or process becomes impaired, homeostasis may be disrupted. This can alter organ function, compensation mechanisms, and clinical manifestations observed in patient care.";
+    }
+
+    function buildPartsList(term) {
+      const t = term.toLowerCase();
+
+      const templates = {
+        "cell": [
+          "Cell membrane - regulates movement in and out",
+          "Cytoplasm - fluid medium inside the cell",
+          "Nucleus - contains genetic material",
+          "Mitochondria - produce ATP",
+          "Ribosomes - synthesize proteins"
+        ],
+        "animal cell": [
+          "Cell membrane - outer boundary",
+          "Cytoplasm - internal environment",
+          "Nucleus - control center",
+          "Mitochondria - energy production",
+          "Golgi apparatus - packaging and transport",
+          "Endoplasmic reticulum - protein and lipid synthesis"
+        ],
+        "plant cell": [
+          "Cell wall - structural support",
+          "Cell membrane - regulates transport",
+          "Chloroplast - photosynthesis",
+          "Central vacuole - fluid storage",
+          "Nucleus - genetic control"
+        ],
+        "mitochondria": [
+          "Outer membrane - outer covering",
+          "Inner membrane - membrane for energy reactions",
+          "Cristae - folds that increase surface area",
+          "Matrix - inner compartment",
+          "ATP synthase - enzyme involved in ATP production"
+        ],
+        "nephron": [
+          "Glomerulus - filters blood",
+          "Bowman's capsule - collects filtrate",
+          "Proximal convoluted tubule - major reabsorption",
+          "Loop of Henle - concentration of urine",
+          "Distal convoluted tubule - electrolyte adjustment",
+          "Collecting duct - final urine transport"
+        ],
+        "heart": [
+          "Right atrium - receives deoxygenated blood",
+          "Right ventricle - pumps blood to lungs",
+          "Left atrium - receives oxygenated blood",
+          "Left ventricle - pumps blood to body",
+          "Valves - prevent backflow"
+        ],
+        "alveoli": [
+          "Alveolar sac - cluster of air spaces",
+          "Alveolar wall - thin exchange surface",
+          "Capillaries - bring blood for gas exchange",
+          "Type I alveolar cells - gas exchange",
+          "Type II alveolar cells - surfactant production"
+        ],
+        "neuron": [
+          "Dendrites - receive signals",
+          "Cell body - main metabolic area",
+          "Axon - carries impulses away",
+          "Myelin sheath - insulation",
+          "Axon terminal - releases neurotransmitters"
+        ],
+        "lung": [
+          "Trachea - main airway",
+          "Bronchi - larger air passages",
+          "Bronchioles - smaller conducting airways",
+          "Alveoli - gas exchange sites",
+          "Capillaries - blood interface for oxygen and carbon dioxide exchange"
+        ]
+      };
+
+      if (!templates[t]) {
+        return {
+          html: "Important parts not preloaded for this word. The image can still support visual study.",
+          found: false
+        };
+      }
+
+      let html = '<ul class="parts-list">';
+      templates[t].forEach(function(item) {
+        html += "<li>" + item + "</li>";
+      });
+      html += "</ul>";
+
+      return { html: html, found: true };
+    }
+
+    async function fetchWikipediaData(term) {
+      const url = "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(term);
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error("Wikipedia entry not found.");
+      }
+
+      const data = await response.json();
+
+      if (!data || typeof data.extract === "undefined") {
+        throw new Error("Wikipedia entry not found.");
+      }
+
+      return {
+        title: data.title || term,
+        extract: data.extract || "",
+        image: data.thumbnail ? data.thumbnail.source : null
+      };
+    }
+
+    async function fetchDictionaryData(term) {
+      const url = "https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(term);
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error("Dictionary entry not found.");
+      }
+
+      const data = await response.json();
+      const entry = data[0];
+
+      let phoneticText = "-";
+      if (entry.phonetic) {
+        phoneticText = entry.phonetic;
+      } else if (entry.phonetics && entry.phonetics.length > 0) {
+        for (let i = 0; i < entry.phonetics.length; i++) {
+          if (entry.phonetics[i].text) {
+            phoneticText = entry.phonetics[i].text;
+            break;
+          }
+        }
+      }
+
+      let definition = "";
+      if (entry.meanings && entry.meanings.length > 0) {
+        for (let i = 0; i < entry.meanings.length; i++) {
+          const meaning = entry.meanings[i];
+          if (meaning.definitions && meaning.definitions.length > 0) {
+            definition = meaning.definitions[0].definition;
+            break;
+          }
+        }
+      }
+
+      return {
+        word: entry.word || term,
+        phonetic: phoneticText,
+        definition: definition
+      };
+    }
+
+    async function fetchSpellingSuggestions(term) {
+      const url = "https://api.datamuse.com/sug?s=" + encodeURIComponent(term) + "&max=5";
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error("Suggestion service failed.");
+      }
+
+      const data = await response.json();
+      return data.map(function(item) {
+        return item.word;
+      });
+    }
+
+    async function fetchTranslation(term) {
+      const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(term) + "&langpair=en|ko";
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error("Translation failed.");
+      }
+
+      const data = await response.json();
+      if (data && data.responseData && data.responseData.translatedText) {
+        return data.responseData.translatedText;
+      }
+      return "Translation not available.";
+    }
+
+    function renderImage(imageUrl, altText, word) {
+      const partsData = buildPartsList(word);
+      let diagramInfo = "";
+
+      if (partsData.found) {
+        diagramInfo =
+          '<div class="diagram-box">' +
+          '<div class="diagram-title">Study Labels</div>' +
+          '<div class="small">Use the parts list below with the image for visual labeling practice.</div>' +
+          '</div>';
+      }
+
+      if (!imageUrl) {
+        imageContainer.innerHTML =
+          '<div class="small">No image found for this word.</div>' +
+          diagramInfo;
+        return;
+      }
+
+      imageContainer.innerHTML =
+        '<img src="' + imageUrl + '" alt="' + altText + '">' +
+        '<div class="small" style="margin-top: 8px;">Image source: Wikipedia</div>' +
+        diagramInfo;
+    }
+
+    function renderSuggestions(originalTerm, suggestions) {
+      if (!suggestions || suggestions.length === 0) {
+        suggestionBox.innerHTML = "";
+        return;
+      }
+
+      const filtered = suggestions.filter(function(word) {
+        return word.toLowerCase() !== originalTerm.toLowerCase();
+      });
+
+      if (filtered.length === 0) {
+        suggestionBox.innerHTML = "";
+        return;
+      }
+
+      suggestionBox.innerHTML =
+        '<div class="hint">' +
+        'Word not found exactly. Did you mean:' +
+        '<div id="suggestedWords" style="margin-top: 8px;"></div>' +
+        '</div>';
+
+      const suggestedWordsDiv = document.getElementById("suggestedWords");
+
+      filtered.forEach(function(word) {
+        const btn = document.createElement("button");
+        btn.textContent = word;
+        btn.className = "word-button";
+        btn.type = "button";
+        btn.addEventListener("click", function() {
+          termInput.value = word;
+          searchBiologyTerm();
+        });
+        suggestedWordsDiv.appendChild(btn);
+      });
+    }
+
+    function speakWord(word) {
+      if (!word) {
+        alert("Please search for a word first.");
+        return;
+      }
+
+      if (!("speechSynthesis" in window)) {
+        alert("This browser does not support speech.");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = "en-US";
+      utterance.rate = 0.9;
+      utterance.pitch = 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      for (let i = 0; i < voices.length; i++) {
+        if (voices[i].lang === "en-US" || voices[i].lang.indexOf("en") === 0) {
+          utterance.voice = voices[i];
+          break;
+        }
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    async function trySearchTerm(term) {
+      let wikiData = null;
+      let dictionaryData = null;
+      let translation = "Translation not available.";
+
+      try {
+        wikiData = await fetchWikipediaData(term);
+      } catch (e) {}
+
+      try {
+        dictionaryData = await fetchDictionaryData(term);
+      } catch (e) {}
+
+      try {
+        translation = await fetchTranslation(term);
+      } catch (e) {}
+
+      return {
+        wikiData: wikiData,
+        dictionaryData: dictionaryData,
+        translation: translation
+      };
+    }
+
+    async function searchBiologyTerm() {
+      const originalTerm = termInput.value.trim();
+
+      if (!originalTerm) {
+        clearOutputs();
+        setStatus("Please enter a biology or nursing-related word.", "error");
+        return;
+      }
+
+      clearOutputs();
+      setStatus("Loading study information...", "loading");
+
+      let activeTerm = originalTerm;
+      let result = await trySearchTerm(activeTerm);
+
+      const foundSomething =
+        (result.wikiData && result.wikiData.extract) ||
+        (result.dictionaryData && result.dictionaryData.definition);
+
+      if (!foundSomething) {
+        try {
+          const suggestions = await fetchSpellingSuggestions(originalTerm);
+          renderSuggestions(originalTerm, suggestions);
+
+          if (suggestions.length > 0) {
+            activeTerm = suggestions[0];
+            result = await trySearchTerm(activeTerm);
+          }
+        } catch (e) {}
+      }
+
+      const finalFound =
+        (result.wikiData && result.wikiData.extract) ||
+        (result.dictionaryData && result.dictionaryData.definition);
+
+      if (!finalFound) {
+        wordOutput.textContent = originalTerm;
+        definitionOutput.textContent = "No definition found.";
+        pronunciationOutput.textContent = "Not available.";
+        translationOutput.textContent = "Not available.";
+        nclexOutput.textContent = "No NCLEX-style explanation found.";
+        pathoOutput.textContent = "No pathophysiology connection found.";
+        partsOutput.textContent = "No parts list found.";
+        renderImage(null, originalTerm, originalTerm);
+        setStatus("No matching biology word was found.", "error");
+        return;
+      }
+
+      const finalWord =
+        (result.wikiData && result.wikiData.title) ||
+        (result.dictionaryData && result.dictionaryData.word) ||
+        activeTerm;
+
+      currentWord = finalWord;
+      wordOutput.textContent = finalWord;
+
+      if (activeTerm.toLowerCase() !== originalTerm.toLowerCase()) {
+        suggestionBox.innerHTML =
+          '<div class="hint">The entered word may be misspelled. Showing results for <strong>' +
+          activeTerm +
+          "</strong>.</div>";
+      }
+
+      const rawDefinition =
+        (result.wikiData && result.wikiData.extract) ||
+        (result.dictionaryData && result.dictionaryData.definition) ||
+        "No definition found.";
+
+      const finalDefinition = buildBiologyDefinition(rawDefinition);
+
+      definitionOutput.textContent = finalDefinition;
+      definitionSource.textContent =
+        result.wikiData && result.wikiData.extract
+          ? "Source: Wikipedia summary"
+          : "Source: DictionaryAPI";
+
+      nclexOutput.textContent = buildNCLEXExplanation(finalWord, finalDefinition);
+      pathoOutput.textContent = buildPathophysiology(finalWord);
+
+      const partsData = buildPartsList(finalWord);
+      partsOutput.innerHTML = partsData.html;
+
+      if (result.dictionaryData && result.dictionaryData.phonetic) {
+        pronunciationOutput.textContent = result.dictionaryData.phonetic;
+      } else {
+        pronunciationOutput.textContent = "Tap the button to hear the word.";
+      }
+
+      translationOutput.textContent = result.translation || "Translation not available.";
+      renderImage(result.wikiData ? result.wikiData.image : null, finalWord, finalWord);
+
+      setStatus("Study information loaded successfully.", "success");
+    }
+
+    searchBtn.addEventListener("click", searchBiologyTerm);
+
+    pronounceBtn.addEventListener("click", function() {
+      speakWord(currentWord || termInput.value.trim());
+    });
+
+    termInput.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        searchBiologyTerm();
+      }
+    });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = function() {
+        window.speechSynthesis.getVoices();
+      };
+    }
+  </script>
+</body>
+</html>
